@@ -37,7 +37,7 @@
             margin-bottom: 30px;
         }
 
-        h1 { color: var(--primary); margin: 0; font-size: 24px; text-transform: uppercase; }
+        h1 { color: var(--primary); margin: 0; font-size: 22px; text-transform: uppercase; }
         p.subtitle { color: #64748b; margin-top: 5px; font-weight: 500; }
 
         .table-wrapper {
@@ -55,7 +55,7 @@
         th {
             background-color: var(--primary);
             color: white;
-            padding: 15px;
+            padding: 12px;
             font-size: 13px;
             text-align: center;
             border: 1px solid #ffffff33;
@@ -64,7 +64,7 @@
         th small {
             display: block;
             font-weight: normal;
-            font-size: 11px;
+            font-size: 10px;
             margin-top: 5px;
             color: #dbeafe;
         }
@@ -85,10 +85,7 @@
             font-size: 14px;
             outline: none;
             display: block;
-        }
-
-        textarea:focus {
-            background-color: #f8fafc;
+            background-color: transparent;
         }
 
         .footer-note {
@@ -118,14 +115,10 @@
         }
 
         .btn-pdf { background-color: var(--primary); color: white; }
-        .btn-pdf:hover { background-color: #172554; }
-
         .btn-reset { background-color: #ef4444; color: white; }
-        .btn-reset:hover { background-color: #b91c1c; }
 
         @media (max-width: 768px) {
             th { font-size: 11px; padding: 10px 5px; }
-            textarea { height: 150px; }
         }
     </style>
 </head>
@@ -138,26 +131,26 @@
     </header>
 
     <div class="table-wrapper">
-        <table>
+        <table id="tabla-sintomas">
             <thead>
                 <tr>
-                    <th>Preocupación ansiosa <small>¿Qué es lo que le produce a usted ansiedad?</small></th>
-                    <th>Síntomas físicos <small>¿Cuándo tiene ansiedad, qué sensaciones físicas experimenta?</small></th>
-                    <th>Síntomas cognitivos <small>¿Qué le pasa por la mente cuando tiene ansiedad? ¿En qué piensa?</small></th>
-                    <th>Síntomas conductuales <small>¿Qué hace?</small></th>
-                    <th>¿Cómo se siente? <small>Resumen emocional</small></th>
+                    <th id="h1">Preocupación ansiosa<br><small>¿Qué le produce ansiedad?</small></th>
+                    <th id="h2">Síntomas físicos<br><small>¿Qué sensaciones experimenta?</small></th>
+                    <th id="h3">Síntomas cognitivos<br><small>¿Qué le pasa por la mente?</small></th>
+                    <th id="h4">Síntomas conductuales<br><small>¿Qué hace?</small></th>
+                    <th id="h5">¿Cómo se siente?<br><small>Resumen emocional</small></th>
                 </tr>
             </thead>
-            <tbody id="ficha-body">
+            <tbody>
                 <script>
                     for(let i=0; i<4; i++) {
                         document.write(`
                             <tr>
-                                <td><textarea id="col1-${i}" onkeyup="saveData(${i}, 1)" placeholder="..."></textarea></td>
-                                <td><textarea id="col2-${i}" onkeyup="saveData(${i}, 2)" placeholder="..."></textarea></td>
-                                <td><textarea id="col3-${i}" onkeyup="saveData(${i}, 3)" placeholder="..."></textarea></td>
-                                <td><textarea id="col4-${i}" onkeyup="saveData(${i}, 4)" placeholder="..."></textarea></td>
-                                <td><textarea id="col5-${i}" onkeyup="saveData(${i}, 5)" placeholder="..."></textarea></td>
+                                <td><textarea id="col1-${i}" onkeyup="saveData(${i}, 1)"></textarea></td>
+                                <td><textarea id="col2-${i}" onkeyup="saveData(${i}, 2)"></textarea></td>
+                                <td><textarea id="col3-${i}" onkeyup="saveData(${i}, 3)"></textarea></td>
+                                <td><textarea id="col4-${i}" onkeyup="saveData(${i}, 4)"></textarea></td>
+                                <td><textarea id="col5-${i}" onkeyup="saveData(${i}, 5)"></textarea></td>
                             </tr>
                         `);
                     }
@@ -169,48 +162,45 @@
     <p class="footer-note">Extraído de The Anxiety and Worry Workbook, copyright 2012 de The Guilford Press</p>
 
     <div class="actions">
-        <button class="btn btn-pdf" onclick="exportPDF()">Descargar PDF</button>
+        <button class="btn btn-pdf" onclick="exportPDF()">Descargar Reporte Formateado</button>
         <button class="btn btn-reset" onclick="clearFicha()">Limpiar Ficha</button>
     </div>
 </div>
 
 <script>
-    // Al cargar la página, recuperamos los datos
     window.onload = function() {
         for(let i=0; i<4; i++) {
             for(let j=1; j<=5; j++) {
                 const saved = localStorage.getItem(`ansiedad-row-${i}-col-${j}`);
-                if(saved) {
-                    document.getElementById(`col${j}-${i}`).value = saved;
-                }
+                if(saved) document.getElementById(`col${j}-${i}`).value = saved;
             }
         }
     }
 
-    // Guardado automático por cada letra que escriba
     function saveData(row, col) {
         const val = document.getElementById(`col${col}-${row}`).value;
         localStorage.setItem(`ansiedad-row-${row}-col-${col}`, val);
     }
 
     function clearFicha() {
-        if(confirm("¿Estás seguro de que quieres borrar toda la información escrita?")) {
-            localStorage.clear();
-            location.reload();
-        }
+        if(confirm("¿Borrar todo?")) { localStorage.clear(); location.reload(); }
     }
 
     function exportPDF() {
         const { jsPDF } = window.jspdf;
-        const doc = new jsPDF('l', 'mm', 'a4'); // Orientación horizontal para que quepa la tabla
+        const doc = new jsPDF('l', 'mm', 'a4'); // 'l' es horizontal
 
-        doc.setFontSize(16);
+        // Título del PDF
+        doc.setFontSize(18);
         doc.setTextColor(30, 58, 138);
-        doc.text("FICHA 2.2. SÍNTOMAS DE ANSIEDAD", 14, 20);
+        doc.text("FICHA 2.2. SÍNTOMAS DE ANSIEDAD", 14, 15);
         
-        const headers = [["Preocupación", "Físicos", "Cognitivos", "Conductuales", "Emoción"]];
-        const rows = [];
+        doc.setFontSize(10);
+        doc.setTextColor(100);
+        doc.text("Registro de síntomas reportados por el paciente", 14, 22);
 
+        // Extraer los datos de los textareas
+        const rows = [];
         for(let i=0; i<4; i++) {
             rows.push([
                 document.getElementById(`col1-${i}`).value,
@@ -221,16 +211,45 @@
             ]);
         }
 
+        // Crear la tabla en el PDF con el estilo visual del HTML
         doc.autoTable({
-            head: headers,
+            head: [["Preocupación ansiosa", "Síntomas físicos", "Síntomas cognitivos", "Síntomas conductuales", "¿Cómo se siente?"]],
             body: rows,
             startY: 30,
             theme: 'grid',
-            headStyles: { fillColor: [30, 58, 138], fontSize: 10 },
-            styles: { fontSize: 9, cellPadding: 5, overflow: 'linebreak' }
+            headStyles: {
+                fillColor: [30, 58, 138],
+                textColor: [255, 255, 255],
+                fontSize: 10,
+                halign: 'center',
+                valign: 'middle',
+                lineWidth: 0.5,
+                lineColor: [255, 255, 255]
+            },
+            styles: {
+                fontSize: 9,
+                cellPadding: 4,
+                overflow: 'linebreak',
+                lineWidth: 0.2,
+                lineColor: [203, 213, 225]
+            },
+            columnStyles: {
+                0: { cellWidth: 50 },
+                1: { cellWidth: 50 },
+                2: { cellWidth: 50 },
+                3: { cellWidth: 50 },
+                4: { cellWidth: 50 }
+            },
+            margin: { left: 14, right: 14 }
         });
 
-        doc.save("Ficha_Sintomas_Ansiedad.pdf");
+        // Nota al pie en el PDF
+        const finalY = doc.lastAutoTable.finalY + 10;
+        doc.setFontSize(8);
+        doc.setTextColor(150);
+        doc.text("Extraído de The Anxiety and Worry Workbook, copyright 2012 de The Guilford Press", 14, finalY);
+
+        doc.save("Reporte_Ansiedad_Formateado.pdf");
     }
 </script>
 
