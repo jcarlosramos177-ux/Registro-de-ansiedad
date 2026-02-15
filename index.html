@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ficha 2.2 - Registro de Síntomas</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --secondary: #3b82f6;
+            --bg: #f1f5f9;
+            --text: #1e293b;
+            --border: #cbd5e1;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 { color: var(--primary); margin: 0; font-size: 24px; text-transform: uppercase; }
+        p.subtitle { color: #64748b; margin-top: 5px; font-weight: 500; }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border: 2px solid var(--primary);
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th {
+            background-color: var(--primary);
+            color: white;
+            padding: 15px;
+            font-size: 13px;
+            text-align: center;
+            border: 1px solid #ffffff33;
+        }
+
+        th small {
+            display: block;
+            font-weight: normal;
+            font-size: 11px;
+            margin-top: 5px;
+            color: #dbeafe;
+        }
+
+        td {
+            padding: 0;
+            border: 1px solid var(--border);
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            border: none;
+            padding: 12px;
+            box-sizing: border-box;
+            resize: none;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+            display: block;
+        }
+
+        textarea:focus {
+            background-color: #f8fafc;
+        }
+
+        .footer-note {
+            margin-top: 15px;
+            font-size: 11px;
+            color: #94a3b8;
+            text-align: center;
+            font-style: italic;
+        }
+
+        .actions {
+            margin-top: 25px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .btn-pdf { background-color: var(--primary); color: white; }
+        .btn-pdf:hover { background-color: #172554; }
+
+        .btn-reset { background-color: #ef4444; color: white; }
+        .btn-reset:hover { background-color: #b91c1c; }
+
+        @media (max-width: 768px) {
+            th { font-size: 11px; padding: 10px 5px; }
+            textarea { height: 150px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>FICHA 2.2. SÍNTOMAS DE ANSIEDAD</h1>
+        <p class="subtitle">Registro interactivo para el paciente</p>
+    </header>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Preocupación ansiosa <small>¿Qué es lo que le produce a usted ansiedad?</small></th>
+                    <th>Síntomas físicos <small>¿Cuándo tiene ansiedad, qué sensaciones físicas experimenta?</small></th>
+                    <th>Síntomas cognitivos <small>¿Qué le pasa por la mente cuando tiene ansiedad? ¿En qué piensa?</small></th>
+                    <th>Síntomas conductuales <small>¿Qué hace?</small></th>
+                    <th>¿Cómo se siente? <small>Resumen emocional</small></th>
+                </tr>
+            </thead>
+            <tbody id="ficha-body">
+                <script>
+                    for(let i=0; i<4; i++) {
+                        document.write(`
+                            <tr>
+                                <td><textarea id="col1-${i}" onkeyup="saveData(${i}, 1)" placeholder="..."></textarea></td>
+                                <td><textarea id="col2-${i}" onkeyup="saveData(${i}, 2)" placeholder="..."></textarea></td>
+                                <td><textarea id="col3-${i}" onkeyup="saveData(${i}, 3)" placeholder="..."></textarea></td>
+                                <td><textarea id="col4-${i}" onkeyup="saveData(${i}, 4)" placeholder="..."></textarea></td>
+                                <td><textarea id="col5-${i}" onkeyup="saveData(${i}, 5)" placeholder="..."></textarea></td>
+                            </tr>
+                        `);
+                    }
+                </script>
+            </tbody>
+        </table>
+    </div>
+
+    <p class="footer-note">Extraído de The Anxiety and Worry Workbook, copyright 2012 de The Guilford Press</p>
+
+    <div class="actions">
+        <button class="btn btn-pdf" onclick="exportPDF()">Descargar PDF</button>
+        <button class="btn btn-reset" onclick="clearFicha()">Limpiar Ficha</button>
+    </div>
+</div>
+
+<script>
+    // Al cargar la página, recuperamos los datos
+    window.onload = function() {
+        for(let i=0; i<4; i++) {
+            for(let j=1; j<=5; j++) {
+                const saved = localStorage.getItem(`ansiedad-row-${i}-col-${j}`);
+                if(saved) {
+                    document.getElementById(`col${j}-${i}`).value = saved;
+                }
+            }
+        }
+    }
+
+    // Guardado automático por cada letra que escriba
+    function saveData(row, col) {
+        const val = document.getElementById(`col${col}-${row}`).value;
+        localStorage.setItem(`ansiedad-row-${row}-col-${col}`, val);
+    }
+
+    function clearFicha() {
+        if(confirm("¿Estás seguro de que quieres borrar toda la información escrita?")) {
+            localStorage.clear();
+            location.reload();
+        }
+    }
+
+    function exportPDF() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF('l', 'mm', 'a4'); // Orientación horizontal para que quepa la tabla
+
+        doc.setFontSize(16);
+        doc.setTextColor(30, 58, 138);
+        doc.text("FICHA 2.2. SÍNTOMAS DE ANSIEDAD", 14, 20);
+        
+        const headers = [["Preocupación", "Físicos", "Cognitivos", "Conductuales", "Emoción"]];
+        const rows = [];
+
+        for(let i=0; i<4; i++) {
+            rows.push([
+                document.getElementById(`col1-${i}`).value,
+                document.getElementById(`col2-${i}`).value,
+                document.getElementById(`col3-${i}`).value,
+                document.getElementById(`col4-${i}`).value,
+                document.getElementById(`col5-${i}`).value
+            ]);
+        }
+
+        doc.autoTable({
+            head: headers,
+            body: rows,
+            startY: 30,
+            theme: 'grid',
+            headStyles: { fillColor: [30, 58, 138], fontSize: 10 },
+            styles: { fontSize: 9, cellPadding: 5, overflow: 'linebreak' }
+        });
+
+        doc.save("Ficha_Sintomas_Ansiedad.pdf");
+    }
+</script>
+
+</body>
+</html>
